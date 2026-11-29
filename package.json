@@ -1,14 +1,13 @@
 {
   "name": "sky888-commercial-spaces",
   "version": "1.0.0",
-  "description": "Tenant request system for Sky Houseware (SKY888), Cotabato City",
-  "main": "server.js",
   "private": true,
   "license": "UNLICENSED",
-  "engines": {
-    "node": ">=22"
-  },
+  "workspaces": [
+    "backend"
+  ],
   "scripts": {
+<<<<<<< HEAD
     "start": "node server.js",
     "test": "node --test test/app.test.js",
     "create-admin": "node scripts/create-admin.js"
@@ -19,5 +18,9 @@
     "helmet": "^8.3.0",
     "multer": "^2.5.0",
     "pg": "^8.23.1"
+=======
+    "start": "npm --workspace backend start",
+    "test": "npm --workspace backend test && node --test test/split.test.js"
+>>>>>>> origin/gab
   }
 }

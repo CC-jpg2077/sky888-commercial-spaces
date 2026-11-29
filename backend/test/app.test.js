@@ -14,6 +14,7 @@ const TEMP_PW = 'Temporary123';
 const NEW_PW = 'BetterPass2026';
 
 let server, base, cookie = '', db;
+const allowedOrigin = 'https://www.example.test';
 
 function call(method, url, { body, headers = {}, auth = true, form } = {}) {
   const h = { ...headers };
@@ -21,6 +22,7 @@ function call(method, url, { body, headers = {}, auth = true, form } = {}) {
   if (form) payload = form;
   else if (body !== undefined) { h['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
   if (auth && cookie) h.Cookie = cookie;
+  if (method !== 'GET' && method !== 'HEAD' && h.Origin === undefined) h.Origin = allowedOrigin;
   return fetch(base + url, { method, headers: h, body: payload, redirect: 'manual' }).then(async (r) => {
     let data = null;
     const type = r.headers.get('content-type') || '';
@@ -57,7 +59,7 @@ test.before(async () => {
   db = openDb(':memory:');
   seedSampleSpaces(db);
   createAdmin(db, { email: 'admin@test.local', name: 'Test Admin', password: TEMP_PW, mustChange: true });
-  server = createApp(db).listen(0);
+  server = createApp(db, { allowedOrigins: [allowedOrigin] }).listen(0);
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -71,16 +73,11 @@ test('public site lists the sample spaces', async () => {
   assert.equal('show_rates' in data.settings, false);
 });
 
-test('the homepage and admin page are served', async () => {
+test('the API does not serve frontend assets', async () => {
   for (const p of ['/', '/admin/', '/css/site.css', '/js/site.js', '/img/building.png']) {
     const r = await fetch(base + p);
-    assert.equal(r.status, 200, p);
+    assert.notEqual(r.status, 200, p);
   }
-
-  const homepage = await fetch(base + '/');
-  const html = await homepage.text();
-  assert.doesNotMatch(html, /href="\/admin\/"/);
-  assert.doesNotMatch(html, /Admin View/i);
 });
 
 test('request form: validation errors name each field', async () => {
@@ -196,12 +193,18 @@ test('admin API needs a login', async () => {
 test('login: wrong password is refused, right one works', async () => {
   assert.equal((await call('POST', '/api/admin/login', { body: { email: 'admin@test.local', password: 'wrong' }, auth: false })).status, 401);
   assert.equal((await call('POST', '/api/admin/login', { body: { email: 'nobody@test.local', password: 'wrong' }, auth: false })).status, 401);
-  const ok = await call('POST', '/api/admin/login', { body: { email: 'ADMIN@test.local', password: TEMP_PW }, auth: false });
+  const ok = await call('POST', '/api/admin/login', {
+    body: { email: 'ADMIN@test.local', password: TEMP_PW },
+    auth: false,
+    headers: { 'X-Forwarded-Proto': 'https' }
+  });
   assert.equal(ok.status, 200);
   assert.equal(ok.data.admin.must_change_password, true);
   const setCookie = ok.res.headers.get('set-cookie');
   assert.match(setCookie, /HttpOnly/i);
   assert.match(setCookie, /SameSite=Lax/i);
+  assert.match(setCookie, /Secure/i);
+  assert.doesNotMatch(setCookie, /Domain=/i);
   cookie = setCookie.split(';')[0];
 });
 
@@ -285,7 +288,7 @@ test('spaces: add, edit, validate, status change, delete', async () => {
 });
 
 test('photos: upload, serve, reject non-images, delete', async () => {
-  const png = fs.readFileSync(path.join(__dirname, '..', 'public', 'img', 'logo.png'));
+  const png = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'img', 'logo.png'));
   const fd = new FormData();
   fd.append('photos', new Blob([png], { type: 'image/png' }), 'unit.png');
   const up = await call('POST', '/api/admin/spaces/2/photos', { form: fd });
@@ -328,8 +331,8 @@ test('settings: contact details appear on the public site', async () => {
 });
 
 test('public contact rendering uses plain text links', () => {
-  const siteJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'site.js'), 'utf8');
-  const adminJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'admin.js'), 'utf8');
+  const siteJs = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'js', 'site.js'), 'utf8');
+  const adminJs = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'admin', 'admin.js'), 'utf8');
   assert.match(siteJs, /line\('Phone', st\.contact_phone\);/);
   assert.match(siteJs, /line\('Email', st\.contact_email\);/);
   assert.doesNotMatch(siteJs, /tel:/);
@@ -340,11 +343,11 @@ test('public contact rendering uses plain text links', () => {
 });
 
 test('phone field UX uses shared formatting and strict limits', () => {
-  const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
-  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'index.html'), 'utf8');
-  const siteJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'site.js'), 'utf8');
-  const adminJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin', 'admin.js'), 'utf8');
-  const phoneJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'phone.js'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'index.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'admin', 'index.html'), 'utf8');
+  const siteJs = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'js', 'site.js'), 'utf8');
+  const adminJs = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'admin', 'admin.js'), 'utf8');
+  const phoneJs = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'js', 'phone.js'), 'utf8');
   const phoneContext = { window: {} };
   vm.runInNewContext(phoneJs, phoneContext);
   assert.match(indexHtml, /09XX XXX XXXX/);
@@ -364,8 +367,54 @@ test('bad ids and cross-site posts are handled safely', async () => {
   assert.equal((await call('GET', '/api/photos/abc', { auth: false })).status, 404);
   const cross = await call('POST', '/api/requests', { body: goodRequest(2), auth: false, headers: { Origin: 'https://evil.example' } });
   assert.equal(cross.status, 403);
-  const malformed = await fetch(base + '/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{oops' });
+  const malformed = await fetch(base + '/api/requests', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: allowedOrigin },
+    body: '{oops'
+  });
   assert.equal(malformed.status, 400);
+});
+
+test('allowed origins receive credentialed CORS and previews are denied', async () => {
+  const allowed = await fetch(base + '/api/site', {
+    headers: { Origin: allowedOrigin }
+  });
+  assert.equal(allowed.headers.get('access-control-allow-origin'), allowedOrigin);
+  assert.equal(allowed.headers.get('access-control-allow-credentials'), 'true');
+  assert.match(allowed.headers.get('vary') || '', /Origin/);
+
+  const preview = await fetch(base + '/api/site', {
+    headers: { Origin: 'https://sky888-preview.vercel.app' }
+  });
+  assert.equal(preview.headers.get('access-control-allow-origin'), null);
+
+  const preflight = await fetch(base + '/api/requests', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: allowedOrigin,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'Content-Type'
+    }
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), allowedOrigin);
+  assert.equal(preflight.headers.get('access-control-allow-credentials'), 'true');
+});
+
+test('state-changing requests reject missing and unapproved origins', async () => {
+  const missing = await call('POST', '/api/requests', {
+    body: goodRequest(2),
+    auth: false,
+    headers: { Origin: '' }
+  });
+  assert.equal(missing.status, 403);
+
+  const preview = await call('POST', '/api/requests', {
+    body: goodRequest(2),
+    auth: false,
+    headers: { Origin: 'https://sky888-preview.vercel.app' }
+  });
+  assert.equal(preview.status, 403);
 });
 
 test('login is rate limited after repeated failures', async () => {

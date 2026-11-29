@@ -28,6 +28,10 @@
       <a href="#spaces">Spaces</a>
       <a href="#location">Location</a>
     </nav>
+    <a class="btn btn--outline admin-link" href="/admin/">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><circle cx="12" cy="11" r="2.2"/><path d="M8.6 16c.8-1.6 2-2.3 3.4-2.3s2.600.7 3.400 2.300"/></svg>
+      Admin View
+    </a>
   </div>
 </header>
 
@@ -189,6 +193,7 @@
             <div class="field">
               <label for="phone">Phone number</label>
               <input id="phone" name="phone" type="tel" maxlength="13" autocomplete="tel" placeholder="09XX XXX XXXX" required aria-describedby="hint-phone err-phone">
+              <p class="field__hint" id="hint-phone">Maximum 11 digits</p>
               <p class="field__error" id="err-phone" role="alert"></p>
             </div>
           </div>
@@ -249,6 +254,8 @@
   </div>
 </footer>
 
+<script src="/js/config.js"></script>
+<script src="/js/api-url.js"></script>
 <script src="/js/phone.js"></script>
 <script src="/js/site.js"></script>
 <script src="/js/rotate-words.js"></script>

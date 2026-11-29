@@ -1,6 +1,10 @@
 # SKY888 Commercial Spaces
 
+<<<<<<< HEAD
 TeSKY888 uses a single repository with separate static frontend and Express API workspaces.
+=======
+SKY888 uses a single repository with separate static frontend and Express API workspaces.
+>>>>>>> origin/gab
 
 ## Local development
 

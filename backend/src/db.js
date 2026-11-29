@@ -1,7 +1,14 @@
 'use strict';
 
+<<<<<<< HEAD:src/db.js
 // Postgres version of the database layer (works with Supabase's free tier).
 // Connection string comes from DATABASE_URL.
+=======
+const fs = require('fs');
+const path = require('path');
+const Database = require('better-sqlite3');
+const { assertSafeDbPath } = require('../scripts/backup-db');
+>>>>>>> origin/gab:backend/src/db.js
 
 const { Pool, types } = require('pg');
 
@@ -107,6 +114,7 @@ const DEFAULT_SETTINGS = {
   show_rates: '0'
 };
 
+<<<<<<< HEAD:src/db.js
 // Small helpers shared by the pool and by a checked-out transaction client.
 function wrap(runner) {
   return {
@@ -115,6 +123,17 @@ function wrap(runner) {
     async one(text, params) { return (await runner.query(text, params)).rows[0] || null; }
   };
 }
+=======
+function openDb(file) {
+  const target = file || (process.env.NODE_ENV === 'production'
+    ? assertSafeDbPath(process.env.DB_PATH, 'production')
+    : process.env.DB_PATH || path.join(__dirname, '..', 'data', 'sky888.db'));
+  if (target !== ':memory:') fs.mkdirSync(path.dirname(target), { recursive: true });
+  const db = new Database(target);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+  db.exec(SCHEMA);
+>>>>>>> origin/gab:backend/src/db.js
 
 async function openDb(connectionString) {
   const url = connectionString || process.env.DATABASE_URL;

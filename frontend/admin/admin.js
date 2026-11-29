@@ -60,12 +60,12 @@
   }
 
   function api(method, path, body, isForm) {
-    var opt = { method: method, credentials: 'same-origin', headers: { Accept: 'application/json' } };
+    var opt = { method: method, credentials: 'include', headers: { Accept: 'application/json' } };
     if (body !== undefined) {
       if (isForm) opt.body = body;
       else { opt.body = JSON.stringify(body); opt.headers['Content-Type'] = 'application/json'; }
     }
-    return fetch('/api/admin' + path, opt).then(function (r) {
+    return fetch(window.SkyApi.url('/api/admin' + path), opt).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (r.ok) return data;
         var err = new Error(data.error || 'Something went wrong.');
@@ -272,7 +272,7 @@
           }
         }, ['available', 'reserved', 'occupied'].map(function (v) { return h('option', { value: v, selected: v === s.status }, cap(v)); }));
         box.appendChild(h('div', { class: 'space-row' },
-          h('img', { src: s.photos.length ? '/api/photos/' + s.photos[0] : '/img/building.png', alt: '' }),
+          h('img', { src: s.photos.length ? window.SkyApi.url('/api/photos/' + s.photos[0]) : '/img/building.png', alt: '' }),
           h('div', null, h('b', { style: 'font-weight:500' }, s.name),
             h('p', { class: 'small muted' }, spaceMeta(s) || 'No size or rate added yet'),
             s.pending_requests ? h('p', { class: 'small' }, s.pending_requests + ' pending request' + (s.pending_requests > 1 ? 's' : '')) : null),
@@ -332,7 +332,7 @@
           if (!sp.photos.length) photosBox.appendChild(h('p', { class: 'muted small' }, 'No photos yet. The building photo is shown until you add one.'));
           sp.photos.forEach(function (pid) {
             photosBox.appendChild(h('div', { class: 'photo' },
-              h('img', { src: '/api/photos/' + pid, alt: 'Photo of ' + sp.name }),
+              h('img', { src: window.SkyApi.url('/api/photos/' + pid), alt: 'Photo of ' + sp.name } ),
               h('button', {
                 class: 'btn btn--sm btn--danger', type: 'button', 'aria-label': 'Delete this photo',
                 style: 'background:#fff', onclick: function () {
@@ -395,7 +395,7 @@
         }
       }, err,
         field('Address', address, null, 'a'),
-        h('div', { class: 'row2' }, field('Contact phone', phone, '', 'p'), field('Contact email', email, '', 'e')),
+        h('div', { class: 'row2' }, field('Contact phone', phone, 'Maximum 11 digits', 'p'), field('Contact email', email, '', 'e')),
         field('Office hours', hours, 'Optional.', 'h'),
         field('Directions link', url, 'Optional. A Google Maps share link. If empty, a search for the address is used.', 'u'),
         h('div', { class: 'field check' }, rates, h('label', { for: 'rates' }, 'Show monthly rates on the public site')),

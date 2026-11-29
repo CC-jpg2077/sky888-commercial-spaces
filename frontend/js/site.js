@@ -44,7 +44,7 @@
         card.dataset.spaceId = String(s.id);
       }
       var img = el('img', 'card__img');
-      img.src = s.photos.length ? '/api/photos/' + s.photos[0] : '/img/building.png';
+      img.src = s.photos.length ? window.SkyApi.url('/api/photos/' + s.photos[0]) : '/img/building.png';
       img.alt = s.name + ' at SKY888';
       img.loading = 'lazy';
       card.appendChild(img);
@@ -116,7 +116,7 @@
   }
 
   function loadSite(keepValue) {
-    return fetch('/api/site', { headers: { Accept: 'application/json' } })
+    return fetch(window.SkyApi.url('/api/site'), { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('load failed'); return r.json(); })
       .then(function (data) {
         renderSpaces(data.spaces);
@@ -208,7 +208,7 @@
     btn.disabled = true;
     btn.querySelector('span').textContent = 'Sending…';
 
-    fetch('/api/requests', {
+    fetch(window.SkyApi.url('/api/requests'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(Object.assign({}, v, { space_id: Number(v.space_id) }))

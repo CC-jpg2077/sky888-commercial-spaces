@@ -29,7 +29,6 @@ body {
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; }
@@ -235,10 +234,14 @@ a.card:hover .card__cta { color: var(--accent); }
 @media (max-width: 900px) {
   .wrap, .topbar__inner, .footer__inner { padding-left: 20px; padding-right: 20px; }
   .topbar__inner { flex-wrap: wrap; gap: 8px 16px; }
+<<<<<<< HEAD:public/css/site.css
   .brand { min-width: 0; }
   .brand__text { min-width: 0; }
   .brand__tag { white-space: nowrap; }
   .nav { position: static; transform: none; order: 3; width: 100%; justify-content: center; gap: 4px 28px; }
+=======
+  .nav { order: 3; width: 100%; margin: 0; justify-content: flex-start; gap: 4px 28px; }
+>>>>>>> origin/gab:frontend/css/site.css
   .about__grid, .location__grid, .request__grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -249,10 +252,9 @@ a.card:hover .card__cta { color: var(--accent); }
 @media (max-width: 767px) {
   .js .shero { --shift: 180vw; }
   .js .shero__box { width: min(95vw, calc(300px + var(--p) * 650px)); height: min(85%, calc(400px + var(--p) * 200px)); }
-  .js .shero__title { padding: 0 20px; font-size: clamp(36px, 10vw, 56px); }
-  .js .shero__kicker, .js .shero__scroll { max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 600px) {
+<<<<<<< HEAD:public/css/site.css
   .wrap, .topbar__inner, .footer__inner { padding-left: 16px; padding-right: 16px; }
   .topbar__inner { gap: 8px 12px; }
   .brand__logo { width: 44px; height: 44px; }
@@ -269,15 +271,12 @@ a.card:hover .card__cta { color: var(--accent); }
   .lead { font-size: 17px; }
   .hero__actions, .form-actions { width: 100%; }
   .hero__actions .btn, .form-actions .btn { width: 100%; }
+=======
+>>>>>>> origin/gab:frontend/css/site.css
   .cards, .features, .info, .field-row { grid-template-columns: minmax(0, 1fr); }
+  .admin-link { padding: 0 16px; }
   .form-card { padding: 24px 20px 26px; }
   .stats > div { padding: 0 28px; }
-}
-@media (max-width: 360px) {
-  .brand__tag { display: none; }
-  .nav a { padding-left: 4px; padding-right: 4px; font-size: 13px; }
-  .admin-link { font-size: 12px; }
-  .stats > div { padding: 0 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

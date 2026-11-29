@@ -1,12 +1,23 @@
 'use strict';
 
-const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
+const cors = require('cors');
 const publicRoutes = require('./routes/public');
 const adminRoutes = require('./routes/admin');
 
-function createApp(db) {
+function parseOrigins(value) {
+  return String(value || '').split(',').map((origin) => origin.trim()).filter(Boolean).filter((origin) => {
+    try {
+      const url = new URL(origin);
+      return url.origin === origin && (url.protocol === 'https:' || url.protocol === 'http:');
+    } catch {
+      return false;
+    }
+  });
+}
+
+function createApp(db, { allowedOrigins = [] } = {}) {
   const app = express();
   app.disable('x-powered-by');
   // Hosting platforms put a proxy in front of the app; trust one hop so
@@ -35,23 +46,29 @@ function createApp(db) {
 
   app.use(express.json({ limit: '50kb' }));
 
+  const origins = new Set(allowedOrigins);
+  app.use('/api', cors({
+    credentials: true,
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      callback(null, origins.has(origin));
+    },
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Accept', 'Content-Type'],
+    optionsSuccessStatus: 204
+  }));
+
   // Reject state-changing API calls that come from another website.
   app.use('/api', (req, res, next) => {
     if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
     const origin = req.headers.origin;
-    if (origin) {
-      let ok = false;
-      try { ok = new URL(origin).host === req.get('host'); } catch { ok = false; }
-      if (!ok) return res.status(403).json({ error: 'Cross-site request blocked.' });
-    }
+    if (!origin || !origins.has(origin)) return res.status(403).json({ error: 'Cross-site request blocked.' });
     next();
   });
 
   app.use('/api/admin', adminRoutes(db));
   app.use('/api', publicRoutes(db));
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
-
-  app.use(express.static(path.join(__dirname, '..', 'public'), { index: 'index.html', maxAge: '5m' }));
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
@@ -72,4 +89,4 @@ function createApp(db) {
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, parseOrigins };
