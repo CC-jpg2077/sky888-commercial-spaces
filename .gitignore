@@ -1,20 +1,30 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 node_modules
 =======
+=======
+>>>>>>> parent of 7852fef (Switch database to Supabase Postgres)
 node_modules/
 data/*.db
 data/*.db-shm
 data/*.db-wal
+<<<<<<< HEAD
 backend/data/*.db
 backend/data/*.db-shm
 backend/data/*.db-wal
 >>>>>>> origin/gab
+=======
+>>>>>>> parent of 7852fef (Switch database to Supabase Postgres)
 .env
-data/
 .DS_Store
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 Thumbs.db
 docs/superpowers/
 .worktrees/
 >>>>>>> origin/gab
+=======
+Thumbs.db
+docs/superpowers/
+>>>>>>> parent of 7852fef (Switch database to Supabase Postgres)

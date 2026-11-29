@@ -13,14 +13,18 @@
     "create-admin": "node scripts/create-admin.js"
   },
   "dependencies": {
-    "dotenv": "^18.0.10",
+    "better-sqlite3": "^13.0.3",
     "express": "^4.22.3",
     "helmet": "^8.3.0",
+<<<<<<< HEAD
     "multer": "^2.5.0",
     "pg": "^8.23.1"
 =======
     "start": "npm --workspace backend start",
     "test": "npm --workspace backend test && node --test test/split.test.js"
 >>>>>>> origin/gab
+=======
+    "multer": "^2.5.0"
+>>>>>>> parent of 7852fef (Switch database to Supabase Postgres)
   }
 }
